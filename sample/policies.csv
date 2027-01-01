@@ -1,0 +1,5 @@
+agent,userType,policy_mode,producer,policy_number,premium_amount,policy_type,company_name,category_name,policy_start_date,policy_end_date,csr,account_name,email,gender,firstname,city,account_type,phone,address,state,zip,dob
+Agent One,Active Client,12,Producer A,DEMO-0001,1180.83,Single,Example Insurance Co,Commercial Auto,2024-01-15,2025-01-15,CSR A,Demo Traders,asha@example.com,Female,Asha Demo,Springfield,Commercial,5550100001,1 Example Street,NC,27001,1990-02-11
+Agent One,Active Client,12,Producer A,DEMO-0002,620.5,Single,Sample Mutual,Homeowners,2024-03-01,2025-03-01,CSR A,Demo Traders,asha@example.com,Female,Asha Demo,Springfield,Commercial,5550100001,1 Example Street,NC,27001,1990-02-11
+Agent Two,Active Client,6,Producer B,DEMO-0003,410,Package,Example Insurance Co,Personal Auto,2024-05-10,2024-11-10,CSR B,Ravi Household,ravi@example.com,Male,Ravi Test,Riverton,Personal,5550100002,22 Sample Road,TN,37011,1985-07-30
+Agent Two,Active Client,12,Producer B,DEMO-0004,98.25,Single,Sample Mutual,Umbrella,2024-06-01,2025-06-01,CSR B,Shared Mailbox,ravi@example.com,,Meera Test,Riverton,Personal,5550100003,22 Sample Road,TN,37011,1988-12-05
