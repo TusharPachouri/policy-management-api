@@ -39,9 +39,26 @@ curl -X POST http://localhost:3000/api/messages \
 ```
 
 `day` is `YYYY-MM-DD` or a weekday name (its next occurrence). `time` is 24-hour `HH:mm` or `HH:mm:ss`.
-Both are read in the server's time zone, which `TZ` can override.
+Both are read in the server's time zone, which `TZ` can override. Send `utcOffsetMinutes` (for example
+`330` for India) to have them read in the caller's time zone instead.
 
 The files in `sample/` contain made-up data.
+
+The web front end is in [policy-management-web](https://github.com/TusharPachouri/policy-management-web).
+
+## Deploy on Vercel
+
+1. Create a MongoDB Atlas database and allow access from anywhere (`0.0.0.0/0`), because Vercel has no fixed IP.
+2. Import this repository in Vercel and keep the default settings.
+3. Add the environment variable `MONGO_URI`, then deploy.
+
+The deployed API is public and has no login, so only import made-up data there.
+
+Vercel runs the app as a function per request through `api/index.js`, not as a permanent server, so:
+
+- The CPU monitor and restart do not run there. Use `npm start` on a normal server or locally for them.
+- Scheduled messages are inserted by the first request after their time, not by a timer.
+- Vercel limits a request to 4.5 MB, so larger sheets cannot be uploaded there.
 
 ## Collections
 

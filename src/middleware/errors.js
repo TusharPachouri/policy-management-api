@@ -8,7 +8,7 @@ function errorHandler(error, req, res, next) {
   let status = error.status || 500;
   if (error instanceof multer.MulterError) status = error.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
   if (status >= 500) console.error(error);
-  res.status(status).json({ error: status >= 500 ? 'Internal server error' : error.message });
+  res.status(status).json({ error: status === 500 ? 'Internal server error' : error.message });
 }
 
 module.exports = { notFound, errorHandler };

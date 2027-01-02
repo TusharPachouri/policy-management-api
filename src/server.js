@@ -1,4 +1,4 @@
-const app = require('./app');
+const createApp = require('./app');
 const config = require('./config/env');
 const db = require('./config/db');
 const { CPU_RESTART } = require('./config/exitCodes');
@@ -9,7 +9,7 @@ async function start() {
   await db.connect(config.mongoUri);
   const stopScheduler = startScheduler(config.messagePollIntervalMs);
 
-  const server = app.listen(config.port, (error) => {
+  const server = createApp().listen(config.port, (error) => {
     if (error) {
       console.error('Could not start the server:', error.message);
       process.exit(1);

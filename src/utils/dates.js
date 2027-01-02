@@ -13,27 +13,39 @@ function parseDateOnly(value) {
 
 /**
  * Turns "day" (YYYY-MM-DD or a weekday name) and "time" (HH:mm or HH:mm:ss, 24h)
- * into a Date in the server's time zone. A weekday means its next occurrence.
+ * into a Date. A weekday means its next occurrence. The values are read in the server's
+ * time zone, or in the caller's when `utcOffsetMinutes` is given (330 for India).
  * Returns null when either value is invalid.
  */
-function resolveSchedule(day, time, now = new Date()) {
+function resolveSchedule(day, time, now = new Date(), utcOffsetMinutes) {
   const timeMatch = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/.exec(String(time ?? '').trim());
   if (!timeMatch) return null;
   const [hour, minute, second] = timeMatch.slice(1).map((part) => Number(part ?? 0));
 
+  const hasOffset = utcOffsetMinutes !== undefined;
+  const offsetMs = hasOffset ? utcOffsetMinutes * 60000 : 0;
+  const toDate = (year, month, date) =>
+    hasOffset
+      ? new Date(Date.UTC(year, month, date, hour, minute, second) - offsetMs)
+      : new Date(year, month, date, hour, minute, second);
+
   const dayText = String(day ?? '').trim();
   const weekday = WEEKDAYS.indexOf(dayText.toLowerCase());
   if (weekday !== -1) {
-    const daysAhead = (weekday - now.getDay() + 7) % 7;
-    const at = (offset) =>
-      new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour, minute, second);
+    // Shifted so that the UTC getters return the caller's calendar day.
+    const shifted = new Date(now.getTime() + offsetMs);
+    const [year, month, date, today] = hasOffset
+      ? [shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate(), shifted.getUTCDay()]
+      : [now.getFullYear(), now.getMonth(), now.getDate(), now.getDay()];
+    const daysAhead = (weekday - today + 7) % 7;
+    const at = (days) => toDate(year, month, date + days);
     const candidate = at(daysAhead);
     return candidate > now ? candidate : at(daysAhead + 7);
   }
 
   const date = parseDateOnly(dayText);
   if (!date) return null;
-  return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hour, minute, second);
+  return toDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }
 
 module.exports = { parseDateOnly, resolveSchedule };

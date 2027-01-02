@@ -16,7 +16,7 @@ before(async () => {
   mongo = await MongoMemoryServer.create();
   process.env.MONGO_URI = mongo.getUri('policy_test');
   // Loaded after MONGO_URI is set, because the config is read on first require.
-  app = require('../src/app');
+  app = require('../src/app')();
   db = require('../src/config/db');
   models = require('../src/models');
   messages = require('../src/services/message.service');
@@ -124,6 +124,25 @@ describe('GET /api/policies', () => {
   });
 });
 
+describe('browser access', () => {
+  it('answers a preflight request', async () => {
+    const res = await request(app).options('/api/messages');
+    expect(res.status).to.equal(204);
+    expect(res.headers['access-control-allow-origin']).to.equal('*');
+    expect(res.headers['access-control-allow-headers']).to.equal('Content-Type');
+  });
+});
+
+describe('Vercel entry point', () => {
+  it('delivers due messages when a request comes in', async () => {
+    await models.ScheduledMessage.create({ message: 'Due', runAt: new Date(Date.now() - 1000) });
+    const res = await request(require('../api')).get('/api/messages');
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.length(1);
+    expect(res.body[0].message).to.equal('Due');
+  });
+});
+
 describe('/api/messages', () => {
   it('inserts the message only once its time has come', async () => {
     const res = await request(app)
@@ -143,8 +162,16 @@ describe('/api/messages', () => {
     expect(await models.ScheduledMessage.countDocuments()).to.equal(0);
   });
 
+  it('reads day and time in the time zone of the caller', async () => {
+    const res = await request(app)
+      .post('/api/messages')
+      .send({ message: 'x', day: '2099-01-03', time: '10:30', utcOffsetMinutes: 330 });
+    expect(res.body.scheduledFor).to.equal('2099-01-03T05:00:00.000Z');
+  });
+
   for (const body of [
     {},
+    { message: 'x', day: '2099-01-01', time: '10:00', utcOffsetMinutes: 'IST' },
     { message: 'x', day: '2099-02-30', time: '10:00' },
     { message: 'x', day: '2099-01-01', time: '25:00' },
     { message: 'x', day: '2020-01-01', time: '10:00' },

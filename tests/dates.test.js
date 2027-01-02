@@ -24,6 +24,13 @@ describe('resolveSchedule', () => {
     expect(resolveSchedule('friday', '09:00', friday)).to.deep.equal(new Date(2027, 0, 8, 9));
   });
 
+  it('uses the calendar day of the caller when an offset is given', () => {
+    // Friday 20:00 UTC is already Saturday 01:30 in India.
+    const now = new Date('2027-01-01T20:00:00Z');
+    expect(resolveSchedule('saturday', '09:00', now, 330).toISOString()).to.equal('2027-01-02T03:30:00.000Z');
+    expect(resolveSchedule('friday', '23:00', now, 330).toISOString()).to.equal('2027-01-08T17:30:00.000Z');
+  });
+
   for (const [day, time] of [
     ['2027-01-03', '24:00'],
     ['2027-02-30', '10:00'],
