@@ -50,7 +50,7 @@ The web front end is in [policy-management-web](https://github.com/TusharPachour
 
 1. Create a MongoDB Atlas database and allow access from anywhere (`0.0.0.0/0`), because Vercel has no fixed IP.
 2. Import this repository in Vercel and keep the default settings.
-3. Add the environment variable `MONGO_URI`, then deploy.
+3. Add the environment variable `MONGO_URI` (`MONGODB_URI` also works), then deploy.
 
 The deployed API is public and has no login, so only import made-up data there.
 
